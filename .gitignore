@@ -12,9 +12,6 @@ target/
 *.iml
 nbproject/private/
 .vscode/
-.classpath
-.project
-.settings/
 
 # OS files
 .DS_Store
