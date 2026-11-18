@@ -2,13 +2,19 @@ package sdams.repository;
 
 import sdams.model.Rating;
 
-import java.io.*;
-import java.nio.file.*;
-import java.util.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
 
 public class RatingRepository {
 
-    private static final Path FILE = Paths.get("data", "ratings.csv");
+    private static final Path FILE = Paths.get("data", "ratings.txt");
     private final List<Rating> ratings = new ArrayList<>();
 
     public RatingRepository() {
@@ -44,7 +50,7 @@ public class RatingRepository {
         return result;
     }
 
-    // ---------- FIND BY INSTRUCTOR (useful for viewing an instructor's ratings) ----------
+    // ---------- FIND BY INSTRUCTOR ----------
     public List<Rating> findByInstructor(String instructorId) {
         List<Rating> result = new ArrayList<>();
         for (Rating r : ratings) {
@@ -65,11 +71,7 @@ public class RatingRepository {
             String line;
             while ((line = reader.readLine()) != null) {
                 if (line.trim().isEmpty()) continue;
-                // limit 6 so commas inside the comment are kept
-                String[] p = line.split(",", 6);
-                String comment = p.length > 5 ? p[5] : "";
-                ratings.add(new Rating(p[0], p[1], p[2], p[3],
-                        Integer.parseInt(p[4]), comment));
+                ratings.add(Rating.fromFileString(line));
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -79,11 +81,7 @@ public class RatingRepository {
     private void persist() {
         try (BufferedWriter w = Files.newBufferedWriter(FILE)) {
             for (Rating r : ratings) {
-                // newlines would break the one-record-per-line format
-                String safeComment = r.getComment().replace("\r", " ").replace("\n", " ");
-                w.write(String.join(",", r.getRatingId(), r.getStudentId(),
-                        r.getInstructorId(), r.getClassId(),
-                        String.valueOf(r.getScore()), safeComment));
+                w.write(r.toFileString());
                 w.newLine();
             }
         } catch (IOException e) {

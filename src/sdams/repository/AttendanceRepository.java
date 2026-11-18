@@ -3,21 +3,30 @@ package sdams.repository;
 import sdams.model.Attendance;
 import sdams.model.Attendance.Status;
 
-import java.io.*;
-import java.nio.file.*;
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.time.LocalDate;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.TreeMap;
 
 public class AttendanceRepository {
 
-    private static final Path FILE = Paths.get("data", "attendance.csv");
+    private static final Path FILE = Paths.get("data", "attendance.txt");
     private final List<Attendance> records = new ArrayList<>();
 
     public AttendanceRepository() {
         load();
     }
 
-    // ---------- SAVE (rejects duplicate for the same booking) ----------
+    // ---------- SAVE (no duplicate booking, no future class date) ----------
     public void save(Attendance a) {
         if (findByBooking(a.getBookingId()) != null) {
             throw new IllegalStateException(
@@ -49,6 +58,11 @@ public class AttendanceRepository {
         return null;
     }
 
+    // ---------- GET ALL ----------
+    public List<Attendance> findAll() {
+        return new ArrayList<>(records);
+    }
+
     // ---------- COMBINED-FILTER SEARCH (pass null to skip a filter) ----------
     public List<Attendance> search(String studentId, String classId,
                                    LocalDate date, Status status) {
@@ -63,7 +77,12 @@ public class AttendanceRepository {
         return result;
     }
 
-    // ---------- REPORT TOTALS: {present, absent, late} grouped by student or class ----------
+    // ---------- NEXT ID ----------
+    public String nextId() {
+        return "A" + (records.size() + 1);
+    }
+
+    // ---------- REPORTS: {present, absent, late} ----------
     public Map<String, int[]> reportByStudent() {
         Map<String, int[]> totals = new TreeMap<>();
         for (Attendance a : records) {
@@ -81,7 +100,11 @@ public class AttendanceRepository {
     }
 
     private void addToTotals(Map<String, int[]> totals, String key, Status s) {
-        int[] t = totals.computeIfAbsent(key, k -> new int[3]);
+        int[] t = totals.get(key);
+        if (t == null) {
+            t = new int[3];
+            totals.put(key, t);
+        }
         t[s.ordinal()]++;   // 0 = PRESENT, 1 = ABSENT, 2 = LATE
     }
 
@@ -91,10 +114,8 @@ public class AttendanceRepository {
         try (BufferedReader r = Files.newBufferedReader(FILE)) {
             String line;
             while ((line = r.readLine()) != null) {
-                if (line.isBlank()) continue;
-                String[] p = line.split(",");
-                records.add(new Attendance(p[0], p[1], p[2], p[3],
-                        LocalDate.parse(p[4]), Status.valueOf(p[5])));
+                if (line.trim().isEmpty()) continue;
+                records.add(Attendance.fromFileString(line));
             }
         } catch (IOException e) {
             throw new UncheckedIOException(e);
@@ -104,9 +125,7 @@ public class AttendanceRepository {
     private void persist() {
         try (BufferedWriter w = Files.newBufferedWriter(FILE)) {
             for (Attendance a : records) {
-                w.write(String.join(",", a.getAttendanceId(), a.getBookingId(),
-                        a.getStudentId(), a.getClassId(),
-                        a.getClassDate().toString(), a.getStatus().name()));
+                w.write(a.toFileString());
                 w.newLine();
             }
         } catch (IOException e) {
