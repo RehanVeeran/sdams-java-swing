@@ -16,6 +16,8 @@ import sdams.model.ClassSession;
 import sdams.repository.ClassSessionRepository;
 import sdams.ui.common.Theme;
 import sdams.util.Session;
+import java.awt.event.ActionListener;
+import java.awt.event.ActionEvent;
 
 public class SchedulePanel extends JPanel {
 
@@ -54,6 +56,11 @@ public class SchedulePanel extends JPanel {
 		searchPanel.add(searchField);
 		
 		searchBtn = new JButton("Search");
+		searchBtn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				refresh();
+			}
+		});
 		searchPanel.add(searchBtn);
 		
 		scrollPane = new JScrollPane();
@@ -102,9 +109,12 @@ public class SchedulePanel extends JPanel {
 	public void refresh() {
 		model.setRowCount(0);
 		String myId = Session.getCurrentUser().getId();
+		String keyword = searchField.getText().trim().toLowerCase();
 		try {
 			for(ClassSession c : repo.findAll()) {
-				if( c.getInstructorId().equals(myId)) {
+				boolean isMine = c.getInstructorId().equals(myId);
+				boolean matches = keyword.isEmpty()||c.getDiscipline().toLowerCase().contains(keyword)||c.getRoom().toLowerCase().contains(keyword);
+				if(isMine && matches ) {
 					model.addRow(new Object[] {c.getId(), c.getDiscipline(), c.getDate(), c.getStartTime(), c.getEndTime(), c.getRoom(), c.getCapacity(), c.getFee(), c.getStatus()});
 					
 				}
