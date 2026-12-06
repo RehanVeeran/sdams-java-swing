@@ -81,6 +81,11 @@ public class SchedulePanel extends JPanel {
 		buttonPanel.add(addBtn);
 		
 		cancelClassBtn = new JButton("Cancel Class");
+		cancelClassBtn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				cancelSelectedClass();
+			}
+		});
 		buttonPanel.add(cancelClassBtn);
 		
 		model = new DefaultTableModel(new String[] {"ID", "Discipline", "Date", "Start", "End", "Room", "Capacity", "Fee (RM)", "Status"}, 0);
@@ -122,6 +127,26 @@ public class SchedulePanel extends JPanel {
 			
 		} catch (DataAccessException e) {
 			Theme.error(this,  e.getMessage());
+		}
+	}
+	private void cancelSelectedClass() {
+		int row = scheduleTable.getSelectedRow();
+		if (row == -1 ) {
+			Theme.warn(this, "Select a class to cancel first");
+			return;
+		}
+		
+		String id = model.getValueAt(row,0).toString();
+		if (Theme.confirm(this, "Cancel Class " + id + "?" )) { 
+			try {
+				ClassSession c = repo.findById(id).get();
+				c.setStatus("CANCELLED");
+				repo.update(c);
+				refresh();
+				Theme.info(this, "Class "+ id + "has been cancelled.");
+			} catch (DataAccessException e) {
+				Theme.error(this, e.getMessage());
+			}
 		}
 	}
 }
