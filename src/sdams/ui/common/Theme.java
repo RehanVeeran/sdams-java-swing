@@ -7,9 +7,9 @@ import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.FontMetrics;
-import java.awt.GraphicsEnvironment;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
@@ -21,7 +21,6 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
-import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.UIManager;
@@ -34,36 +33,42 @@ import javax.swing.table.JTableHeader;
 import javax.swing.text.JTextComponent;
 
 /**
- * SDAMS shared look and feel. ONE file, used by EVERY module.
+ * SDAMS shared look and feel (see UI_GUIDE.md). ONE file, used by EVERY module.
  *
- * How to use:
- *   1. The main app calls Theme.install() once, before any window is created.
- *   2. In your panel, build the layout in WindowBuilder, then call the helpers
- *      from a method named applyTheme(), e.g.  Theme.primary(addBtn);
- *   3. Never hard-code a colour or font in a module. Use the constants below.
+ * Palette: navy + teal on a soft grey-blue page, white cards.
+ * Buttons: primary (teal), secondary (white outline), danger (red), dark (navy), ghost (on navy).
  *
- * Palette: navy + teal on a soft grey-blue background, white "cards".
+ * Screens never hard-code a colour or font: they call the helpers below,
+ * usually from a private applyTheme() method at the end of the constructor.
  */
 public final class Theme {
 
     private Theme() { }
 
+    public static final String APP_NAME = "SELF DEFENSE ACADEMY";
+    public static final String APP_SHORT = "SDAMS";
+
     // ------------------------------------------------------------ Colours
-    public static final Color NAVY        = new Color(0x1E2A4A); // sidebar, table header, titles
-    public static final Color NAVY_DARK   = new Color(0x141C33); // sidebar hover / selected
-    public static final Color ACCENT      = new Color(0x0EA5A4); // primary buttons, highlights
-    public static final Color ACCENT_DARK = new Color(0x0B8685); // primary button hover
-    public static final Color BACKGROUND  = new Color(0xF4F6FA); // page background
-    public static final Color SURFACE     = Color.WHITE;         // cards, tables, dialogs
-    public static final Color BORDER      = new Color(0xE2E8F0); // thin borders
-    public static final Color TEXT        = new Color(0x1F2937); // main text
-    public static final Color TEXT_MUTED  = new Color(0x6B7280); // hints, captions
+    public static final Color NAVY        = new Color(0x1E2A4A);  // sidebar, table header, titles
+    public static final Color NAVY_DARK   = new Color(0x141C33);  // selected menu item
+    public static final Color NAVY_HOVER  = new Color(0x2A3960);  // hover on navy
+    public static final Color NAVY_TEXT   = new Color(0xB8C4DD);  // muted text on navy
+    public static final Color NAVY_LINE   = new Color(0x38496F);  // divider on navy
+
+    public static final Color ACCENT      = new Color(0x0EA5A4);  // teal: primary buttons, highlights
+    public static final Color ACCENT_DARK = new Color(0x0B8685);  // teal hover
+    public static final Color BACKGROUND  = new Color(0xF4F6FA);  // page
+    public static final Color SURFACE     = Color.WHITE;          // cards, tables, dialogs
+    public static final Color BORDER      = new Color(0xE2E8F0);  // thin borders
+    public static final Color TEXT        = new Color(0x1F2937);  // main text
+    public static final Color TEXT_MUTED  = new Color(0x6B7280);  // hints, captions
+    public static final Color ROW_ALT     = new Color(0xF8FAFC);  // zebra rows
+    public static final Color SELECTION   = new Color(0xCCFBF1);  // selected table row
+
     public static final Color SUCCESS     = new Color(0x16A34A);
     public static final Color WARNING     = new Color(0xF59E0B);
-    public static final Color DANGER      = new Color(0xDC2626); // delete, errors
+    public static final Color DANGER      = new Color(0xDC2626);
     public static final Color DANGER_DARK = new Color(0xB91C1C);
-    public static final Color ROW_ALT     = new Color(0xF8FAFC); // zebra rows
-    public static final Color SELECTION   = new Color(0xCCFBF1); // selected table row
 
     // ------------------------------------------------------------ Fonts
     private static final String FAMILY = pickFamily();
@@ -73,56 +78,50 @@ public final class Theme {
     public static final Font BODY      = new Font(FAMILY, Font.PLAIN, 13);
     public static final Font BODY_BOLD = new Font(FAMILY, Font.BOLD, 13);
     public static final Font SMALL     = new Font(FAMILY, Font.PLAIN, 12);
+    public static final Font BIG       = new Font(FAMILY, Font.BOLD, 24);
 
     // ------------------------------------------------------------ Spacing
-    public static final int PAD = 20;   // outer padding of a page
-    public static final int GAP = 10;   // gap between components
+    public static final int GAP = 10;
+    public static final int PAGE_PAD = 20;
     private static final int RADIUS = 10;
 
     private static String pickFamily() {
-        String[] names = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                .getAvailableFontFamilyNames();
-        for (String preferred : new String[] {"Segoe UI", "Inter", "Roboto"}) {
-            if (Arrays.asList(names).contains(preferred)) {
-                return preferred;
+        try {
+            String[] names = GraphicsEnvironment.getLocalGraphicsEnvironment()
+                    .getAvailableFontFamilyNames();
+            if (Arrays.asList(names).contains("Segoe UI")) {
+                return "Segoe UI";
             }
+        } catch (RuntimeException ex) {
+            // fall through to the default
         }
         return Font.SANS_SERIF;
     }
 
     /** Call ONCE at application start, before creating any window. */
     public static void install() {
-        UIManager.put("Panel.background", BACKGROUND);
+        try {
+            for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                if ("Nimbus".equals(info.getName())) {
+                    UIManager.setLookAndFeel(info.getClassName());
+                    break;
+                }
+            }
+        } catch (Exception ex) {
+            // keep the default look and feel
+        }
         UIManager.put("Label.font", BODY);
-        UIManager.put("Label.foreground", TEXT);
         UIManager.put("TextField.font", BODY);
         UIManager.put("PasswordField.font", BODY);
         UIManager.put("ComboBox.font", BODY);
         UIManager.put("Table.font", BODY);
         UIManager.put("Button.font", BODY_BOLD);
-        UIManager.put("OptionPane.background", SURFACE);
+        UIManager.put("RadioButton.font", BODY);
+        UIManager.put("CheckBox.font", BODY);
+        UIManager.put("TabbedPane.font", BODY_BOLD);
         UIManager.put("OptionPane.messageFont", BODY);
         UIManager.put("OptionPane.buttonFont", BODY);
         UIManager.put("ToolTip.font", SMALL);
-    }
-
-    // ------------------------------------------------------------ Panels
-    /** Page background plus standard outer padding. Use on every screen panel. */
-    public static void page(JPanel panel) {
-        panel.setBackground(BACKGROUND);
-        panel.setBorder(new EmptyBorder(PAD, PAD, PAD, PAD));
-    }
-
-    /** Make a panel transparent so it shows the page colour (toolbars, button rows). */
-    public static void transparent(JComponent c) {
-        c.setOpaque(false);
-    }
-
-    /** White rounded-looking card: white background, thin border, inner padding. */
-    public static void card(JPanel panel) {
-        panel.setBackground(SURFACE);
-        panel.setBorder(new CompoundBorder(new LineBorder(BORDER),
-                new EmptyBorder(GAP + 4, GAP + 4, GAP + 4, GAP + 4)));
     }
 
     // ------------------------------------------------------------ Labels
@@ -136,6 +135,17 @@ public final class Theme {
         label.setForeground(NAVY);
     }
 
+    public static void subtitle(JLabel label) {
+        label.setFont(BODY);
+        label.setForeground(TEXT_MUTED);
+    }
+
+    /** Bold caption in front of a field. */
+    public static void caption(JLabel label) {
+        label.setFont(BODY_BOLD);
+        label.setForeground(TEXT);
+    }
+
     public static void label(JLabel label) {
         label.setFont(BODY);
         label.setForeground(TEXT);
@@ -147,14 +157,13 @@ public final class Theme {
     }
 
     // ------------------------------------------------------------ Inputs
-    /** Works for JTextField, JPasswordField, JTextArea. */
     public static void field(JTextComponent field) {
         field.setFont(BODY);
         field.setForeground(TEXT);
         field.setBackground(SURFACE);
-        field.setCaretColor(NAVY);
-        field.setBorder(new CompoundBorder(new LineBorder(BORDER),
-                new EmptyBorder(6, 10, 6, 10)));
+        field.setCaretColor(ACCENT);
+        field.setBorder(new CompoundBorder(new LineBorder(BORDER, 1, true),
+                new EmptyBorder(7, 11, 7, 11)));
     }
 
     public static void combo(JComboBox<?> box) {
@@ -163,25 +172,42 @@ public final class Theme {
         box.setBackground(SURFACE);
     }
 
+    public static void option(AbstractButton b) {
+        b.setFont(BODY);
+        b.setForeground(TEXT);
+        b.setOpaque(false);
+        b.setFocusPainted(false);
+    }
+
     // ------------------------------------------------------------ Buttons
-    /** Main action (Save, Generate, Add). One per screen section. */
+    /** Main action: Search, Add, Generate, Log in, Save. */
     public static void primary(JButton b) {
-        styleButton(b, ACCENT, ACCENT_DARK, Color.WHITE, false);
+        styleButton(b, ACCENT, ACCENT_DARK, Color.WHITE, null);
     }
 
-    /** Neutral action (Search, Reset, Cancel). */
+    /** Neutral action: Reset, Edit, Cancel, Previous, Next. */
     public static void secondary(JButton b) {
-        styleButton(b, SURFACE, ROW_ALT, TEXT, true);
+        styleButton(b, SURFACE, BACKGROUND, TEXT, BORDER);
     }
 
-    /** Destructive action (Delete). */
+    /** Destructive action: Delete. */
     public static void danger(JButton b) {
-        styleButton(b, DANGER, DANGER_DARK, Color.WHITE, false);
+        styleButton(b, DANGER, DANGER_DARK, Color.WHITE, null);
+    }
+
+    /** Other important action: Save as image, Set target. */
+    public static void dark(JButton b) {
+        styleButton(b, NAVY, NAVY_HOVER, Color.WHITE, null);
+    }
+
+    /** For buttons on the navy sidebar. */
+    public static void ghost(JButton b) {
+        styleButton(b, NAVY, NAVY_HOVER, Color.WHITE, NAVY_LINE);
     }
 
     private static void styleButton(AbstractButton b, Color base, Color hover,
-                                    Color foreground, boolean outlined) {
-        b.setUI(new RoundedButtonUI(base, hover, outlined));
+                                    Color foreground, Color outline) {
+        b.setUI(new RoundedButtonUI(base, hover, outline));
         b.setFont(BODY_BOLD);
         b.setForeground(foreground);
         b.setOpaque(false);
@@ -194,16 +220,16 @@ public final class Theme {
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
     }
 
-    /** Paints a rounded button that works on every look and feel. */
+    /** Paints a rounded button that looks the same on every look and feel. */
     private static final class RoundedButtonUI extends BasicButtonUI {
         private final Color base;
         private final Color hover;
-        private final boolean outlined;
+        private final Color outline;
 
-        RoundedButtonUI(Color base, Color hover, boolean outlined) {
+        RoundedButtonUI(Color base, Color hover, Color outline) {
             this.base = base;
             this.hover = hover;
-            this.outlined = outlined;
+            this.outline = outline;
         }
 
         @Override
@@ -227,9 +253,8 @@ public final class Theme {
             }
             g2.setColor(fill);
             g2.fillRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, RADIUS, RADIUS);
-
-            if (outlined) {
-                g2.setColor(BORDER);
+            if (outline != null && b.isEnabled()) {
+                g2.setColor(outline);
                 g2.setStroke(new BasicStroke(1f));
                 g2.drawRoundRect(0, 0, c.getWidth() - 1, c.getHeight() - 1, RADIUS, RADIUS);
             }
@@ -259,21 +284,8 @@ public final class Theme {
         table.setSelectionBackground(SELECTION);
         table.setSelectionForeground(TEXT);
 
-        DefaultTableCellRenderer cell = new DefaultTableCellRenderer() {
-            private static final long serialVersionUID = 1L;
-
-            @Override
-            public Component getTableCellRendererComponent(JTable t, Object value,
-                    boolean selected, boolean focus, int row, int col) {
-                super.getTableCellRendererComponent(t, value, selected, false, row, col);
-                setBorder(new EmptyBorder(0, 12, 0, 12));
-                setForeground(TEXT);
-                setBackground(selected ? SELECTION : (row % 2 == 0 ? SURFACE : ROW_ALT));
-                return this;
-            }
-        };
-        table.setDefaultRenderer(Object.class, cell);
-        table.setDefaultRenderer(Number.class, cell);
+        table.setDefaultRenderer(Object.class, cells(false));
+        table.setDefaultRenderer(Number.class, cells(true));
 
         DefaultTableCellRenderer head = new DefaultTableCellRenderer() {
             private static final long serialVersionUID = 1L;
@@ -296,10 +308,56 @@ public final class Theme {
         header.setPreferredSize(new Dimension(0, 38));
     }
 
-    /** Put a thin border around the scroll pane that holds a table. */
+    /** Right-align number columns (call AFTER the table has its model). Doubles show 2 decimals. */
+    public static void rightAlign(JTable table, int... columns) {
+        for (int c : columns) {
+            table.getColumnModel().getColumn(c).setCellRenderer(cells(true));
+        }
+    }
+
+    private static DefaultTableCellRenderer cells(final boolean right) {
+        return new DefaultTableCellRenderer() {
+            private static final long serialVersionUID = 1L;
+
+            @Override
+            protected void setValue(Object value) {
+                if (value instanceof Double) {
+                    setText(String.format("%.2f", (Double) value));
+                } else {
+                    super.setValue(value);
+                }
+            }
+
+            @Override
+            public Component getTableCellRendererComponent(JTable t, Object value,
+                    boolean selected, boolean focus, int row, int col) {
+                super.getTableCellRendererComponent(t, value, selected, false, row, col);
+                setBorder(new EmptyBorder(0, 12, 0, 12));
+                setHorizontalAlignment(right ? RIGHT : LEFT);
+                setForeground(TEXT);
+                setBackground(selected ? SELECTION : (row % 2 == 0 ? SURFACE : ROW_ALT));
+                return this;
+            }
+        };
+    }
+
+    /** Starting width of each column; the columns then share the real width in this proportion. */
+    public static void columnWidths(JTable table, int... widths) {
+        table.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        for (int i = 0; i < widths.length; i++) {
+            table.getColumnModel().getColumn(i).setPreferredWidth(widths[i]);
+        }
+    }
+
+    /** Scroll pane that holds a table: header attached, no border (it sits inside a Card). */
     public static void scroll(JScrollPane pane) {
-        pane.setBorder(new LineBorder(BORDER));
+        Component view = pane.getViewport().getView();
+        if (view instanceof JTable) {
+            pane.setColumnHeaderView(((JTable) view).getTableHeader());
+        }
+        pane.setBorder(new EmptyBorder(0, 0, 0, 0));
         pane.getViewport().setBackground(SURFACE);
+        pane.setBackground(SURFACE);
     }
 
     // ------------------------------------------------------------ Messages

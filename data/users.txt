@@ -1,7 +1,7 @@
 ID|NAME|EMAIL|PHONE|PASSWORD|STATUS|ROLE
-MGR001|Maya Manager|manager@sdams.test|0123450001|manager123|ACTIVE|MANAGER
+MGR001|Rehan Veeran|manager@sdams.test|0123450001|manager123|ACTIVE|MANAGER
 ADM001|Adam Admin|admin@sdams.test|0123450002|admin123|ACTIVE|ADMIN
 INS001|Irene Instructor|instructor@sdams.test|0123450003|teach123|ACTIVE|INSTRUCTOR
-STU001|Sam Student|student@sdams.test|0123450004|study123|ACTIVE|STUDENT
+STU001|M Deco|student@sdams.test|0123450004|study123|ACTIVE|STUDENT
 FAC001|Fiona Facilities|facility@sdams.test|0123450005|facil123|ACTIVE|FACILITY
 ATT001|Alex Attendance|attendance@sdams.test|0123450006|attend123|ACTIVE|ATTENDANCE
