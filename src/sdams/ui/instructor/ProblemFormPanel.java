@@ -1,5 +1,7 @@
 package sdams.ui.instructor;
 
+import sdams.ui.common.Theme;
+
 import javax.swing.JPanel;
 import java.awt.GridLayout;
 import javax.swing.JLabel;
@@ -52,6 +54,7 @@ public class ProblemFormPanel extends JPanel {
 		add(descriptionField);
 		descriptionField.setColumns(10);
 
+		Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
 	}
 
 	

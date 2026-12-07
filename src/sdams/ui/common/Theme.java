@@ -143,6 +143,18 @@ public final class Theme {
         UIManager.put("ToolTip.font", SMALL);
     }
 
+    // ------------------------------------------------------------ Panels
+    /** Use on every screen panel: transparent, no padding (the window already provides both). */
+    public static void page(JPanel panel) {
+        panel.setOpaque(false);
+        panel.setBorder(null);
+    }
+
+    /** Make a panel transparent so it shows the page colour (toolbars, button rows). */
+    public static void transparent(JComponent c) {
+        c.setOpaque(false);
+    }
+
     // ------------------------------------------------------------ Labels
     public static void title(JLabel label) {
         label.setFont(TITLE);

@@ -49,7 +49,7 @@ public class RatingsPanel extends JPanel {
 		add(topPanel, BorderLayout.NORTH);
 		topPanel.setLayout(new BorderLayout(0, 0));
 
-		titleLabel = new JLabel("My Ratings");
+		titleLabel = new JLabel("What students said about your classes.");
 		topPanel.add(titleLabel, BorderLayout.WEST);
 
 		filterPanel = new JPanel();
@@ -94,7 +94,7 @@ public class RatingsPanel extends JPanel {
 
 	private void applyTheme() {
 		Theme.page(this);
-		Theme.title(titleLabel);
+		Theme.subtitle(titleLabel);   // the window already shows the page title
 		Theme.field(searchField);
 		Theme.combo(scoreBox);
 		Theme.secondary(searchBtn);

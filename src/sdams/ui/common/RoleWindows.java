@@ -5,6 +5,7 @@ import javax.swing.JFrame;
 import sdams.model.Role;
 import sdams.ui.attendance.AttendanceModule;
 import sdams.ui.facility.FacilityModule;
+import sdams.ui.instructor.InstructorModule;
 import sdams.ui.manager.ManagerFrame;
 import sdams.ui.student.StudentModule;
 
@@ -12,7 +13,7 @@ import sdams.ui.student.StudentModule;
  * The ONE place where the login opens each role's window.
  * A role whose module has menu items gets a ModuleFrame (shared sidebar and theme).
  *
- * TEAMMATES (Administrator, Instructor): when your RoleModule has menu items, replace
+ * TEAMMATE (Administrator): when your RoleModule has menu items, replace
  * "return null;" in your block with, for example:
  *
  *     case ADMIN:
@@ -43,8 +44,7 @@ public final class RoleWindows {
                 return null;
 
             case INSTRUCTOR:
-                // TODO Instructor teammate: InstructorModule has no screens yet
-                return null;
+                return new ModuleFrame(userName, "Instructor", new InstructorModule());
 
             default:
                 return null;

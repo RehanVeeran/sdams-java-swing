@@ -1,5 +1,7 @@
 package sdams.ui.instructor;
 
+import sdams.ui.common.Theme;
+
 import javax.swing.JPanel;
 import java.awt.GridLayout;
 import javax.swing.JLabel;
@@ -28,7 +30,7 @@ public class ClassFormPanel extends JPanel {
 		add(lblNewLabel);
 		
 		disciplineBox = new JComboBox();
-		disciplineBox.setModel(new DefaultComboBoxModel(new String[] {"Karate", "Judo", "Taekwondo", "MMA"}));
+		disciplineBox.setModel(new DefaultComboBoxModel(new String[] {"Karate", "Judo", "Taekwondo", "MMA", "Boxing", "Muay Thai"}));
 		add(disciplineBox);
 		
 		JLabel lblNewLabel_1 = new JLabel("Date (yyyy-MM-dd)");
@@ -73,6 +75,7 @@ public class ClassFormPanel extends JPanel {
 		add(feeField);
 		feeField.setColumns(10);
 
+		Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
 	}
 
 	

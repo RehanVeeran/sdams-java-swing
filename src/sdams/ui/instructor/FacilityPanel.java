@@ -51,7 +51,7 @@ public class FacilityPanel extends JPanel {
 		add(topPanel, BorderLayout.NORTH);
 		topPanel.setLayout(new BorderLayout(0, 0));
 
-		titleLabel = new JLabel("My Facility Reports");
+		titleLabel = new JLabel("Facility problems you have reported.");
 		topPanel.add(titleLabel, BorderLayout.WEST);
 
 		searchPanel = new JPanel();
@@ -117,7 +117,7 @@ public class FacilityPanel extends JPanel {
 
 	private void applyTheme() {
 		Theme.page(this);
-		Theme.title(titleLabel);
+		Theme.subtitle(titleLabel);   // the window already shows the page title
 		Theme.field(searchField);
 		Theme.secondary(searchBtn);
 		Theme.secondary(editBtn);

@@ -29,6 +29,8 @@ import javax.swing.border.Border;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
 
+import sdams.ui.common.Theme;
+
 /**
  * Colours and small helpers so the facility screens match the SDAMS UI
  * (navy sidebar, teal accent, white cards on a light page).
@@ -36,15 +38,15 @@ import javax.swing.table.JTableHeader;
  */
 public final class FacilityTheme {
 
-    public static final Color NAVY = new Color(0x1D2A4A);
-    public static final Color TEAL = new Color(0x0FA5A4);
-    public static final Color PAGE = new Color(0xF5F6FA);
-    public static final Color CARD = Color.WHITE;
-    public static final Color BORDER = new Color(0xE1E8F0);
-    public static final Color MUTED = new Color(0x6B7385);
-    public static final Color RED = new Color(0xCE5041);
+    public static final Color NAVY = Theme.NAVY;
+    public static final Color TEAL = Theme.ACCENT;
+    public static final Color PAGE = Theme.BACKGROUND;
+    public static final Color CARD = Theme.SURFACE;
+    public static final Color BORDER = Theme.BORDER;
+    public static final Color MUTED = Theme.TEXT_MUTED;
+    public static final Color RED = Theme.DANGER;
     public static final Color LOW_ROW = new Color(0xFDECEA);
-    public static final Color SELECTION = new Color(0xD9F2F2);
+    public static final Color SELECTION = Theme.SELECTION;
 
     private static final String FONT = "Segoe UI";
 
@@ -52,24 +54,23 @@ public final class FacilityTheme {
 
     // ---------------------------------------------------------------- page
 
-    /** Gives a panel the page background, padding and the title block at the top. */
+    /**
+     * Sets up a facility screen inside the SDAMS window.
+     * The window (BaseFrame) already shows the page title, background and margins,
+     * so only the short description line is added at the top here.
+     */
     public static void stylePage(JPanel page, String title, String subtitle) {
         page.setLayout(new BorderLayout(0, 16));
-        page.setBackground(PAGE);
-        page.setBorder(BorderFactory.createEmptyBorder(24, 28, 24, 28));
+        page.setOpaque(false);
+        page.setBorder(null);
 
-        JLabel titleLabel = new JLabel(title);
-        titleLabel.setFont(new java.awt.Font(FONT, java.awt.Font.BOLD, 24));
-        titleLabel.setForeground(NAVY);
         JLabel subtitleLabel = new JLabel(subtitle);
-        subtitleLabel.setFont(new java.awt.Font(FONT, java.awt.Font.PLAIN, 13));
+        subtitleLabel.setFont(Theme.BODY);
         subtitleLabel.setForeground(MUTED);
 
         JPanel header = new JPanel();
         header.setOpaque(false);
         header.setLayout(new javax.swing.BoxLayout(header, javax.swing.BoxLayout.Y_AXIS));
-        header.add(titleLabel);
-        header.add(javax.swing.Box.createVerticalStrut(2));
         header.add(subtitleLabel);
         page.add(header, BorderLayout.NORTH);
     }
