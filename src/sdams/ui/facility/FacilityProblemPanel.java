@@ -1,19 +1,14 @@
 package sdams.ui.facility;
 
-import sdams.ui.common.Theme;
 import java.awt.BorderLayout;
-import java.awt.Component;
 import java.awt.FlowLayout;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 import sdams.exception.DataAccessException;
@@ -21,6 +16,8 @@ import sdams.model.FacilityProblem;
 import sdams.model.FacilityProblem.Priority;
 import sdams.model.FacilityProblem.Status;
 import sdams.repository.FacilityProblemRepository;
+import sdams.ui.facility.FacilityTheme.CellRenderer;
+import sdams.ui.facility.FacilityTheme.Kind;
 import sdams.util.Validator;
 
 public class FacilityProblemPanel extends JPanel {
@@ -29,7 +26,9 @@ public class FacilityProblemPanel extends JPanel {
     private static final String[] COLUMNS = {
         "ID", "Title", "Location", "Priority", "Status", "Reported", "Remarks"
     };
+    private static final int[] WIDTHS = { 70, 220, 140, 100, 120, 100, 240 };
     private static final int PRIORITY_COLUMN = 3;
+    private static final int STATUS_COLUMN = 4;
 
     private final FacilityProblemRepository repo = new FacilityProblemRepository();
 
@@ -40,12 +39,13 @@ public class FacilityProblemPanel extends JPanel {
         }
     };
     private final JTable table = new JTable(tableModel);
-    private final JTextField searchField = new JTextField(15);
+    private final JTextField searchField = FacilityTheme.field(16);
     private final JComboBox<String> statusFilter = new JComboBox<>();
     private final JComboBox<String> priorityFilter = new JComboBox<>();
 
     public FacilityProblemPanel() {
-        setLayout(new BorderLayout(8, 8));
+        FacilityTheme.stylePage(this, "Facility Problems",
+                "Track reported problems, their priority and progress");
 
         statusFilter.addItem(ALL);
         for (Status s : Status.values()) {
@@ -55,29 +55,43 @@ public class FacilityProblemPanel extends JPanel {
         for (Priority p : Priority.values()) {
             priorityFilter.addItem(p.name());
         }
+        FacilityTheme.styleCombo(statusFilter);
+        FacilityTheme.styleCombo(priorityFilter);
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("Search:"));
-        top.add(searchField);
-        top.add(new JLabel("Status:"));
-        top.add(statusFilter);
-        top.add(new JLabel("Priority:"));
-        top.add(priorityFilter);
-        JButton searchButton = new JButton("Search");
-        JButton clearButton = new JButton("Clear");
-        top.add(searchButton);
-        top.add(clearButton);
-        add(top, BorderLayout.NORTH);
+        JButton searchButton = FacilityTheme.button("Search", Kind.OUTLINE);
+        JButton clearButton = FacilityTheme.button("Clear", Kind.OUTLINE);
+        JButton updateButton = FacilityTheme.button("Update Status", Kind.DARK);
 
-        table.setRowHeight(24);
-        table.setSelectionMode(javax.swing.ListSelectionModel.SINGLE_SELECTION);
-        table.getColumnModel().getColumn(PRIORITY_COLUMN).setCellRenderer(new PriorityRenderer());
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        filters.setOpaque(false);
+        filters.add(FacilityTheme.label("Search"));
+        filters.add(searchField);
+        filters.add(FacilityTheme.label("Status"));
+        filters.add(statusFilter);
+        filters.add(FacilityTheme.label("Priority"));
+        filters.add(priorityFilter);
+        filters.add(searchButton);
+        filters.add(clearButton);
 
-        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton updateButton = new JButton("Update Status");
-        bottom.add(updateButton);
-        add(bottom, BorderLayout.SOUTH);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+        actions.add(updateButton);
+
+        JPanel toolbar = new JPanel(new BorderLayout());
+        toolbar.setOpaque(false);
+        toolbar.add(filters, BorderLayout.CENTER);
+        toolbar.add(actions, BorderLayout.EAST);
+
+        JPanel card = FacilityTheme.card();
+        card.add(toolbar, BorderLayout.NORTH);
+        card.add(FacilityTheme.styleTable(table), BorderLayout.CENTER);
+        add(card, BorderLayout.CENTER);
+
+        for (int i = 0; i < COLUMNS.length; i++) {
+            boolean badge = (i == PRIORITY_COLUMN || i == STATUS_COLUMN);
+            table.getColumnModel().getColumn(i).setCellRenderer(new CellRenderer(badge, null));
+            table.getColumnModel().getColumn(i).setPreferredWidth(WIDTHS[i]);
+        }
 
         searchButton.addActionListener(e -> loadTable());
         statusFilter.addActionListener(e -> loadTable());
@@ -87,7 +101,6 @@ public class FacilityProblemPanel extends JPanel {
         updateButton.addActionListener(e -> updateSelected());
 
         loadTable();
-        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     private void clearFilters() {
@@ -147,10 +160,16 @@ public class FacilityProblemPanel extends JPanel {
 
             JComboBox<Status> statusBox = new JComboBox<>(Status.values());
             statusBox.setSelectedItem(fp.getStatus());
-            JTextField remarksField = new JTextField(fp.getRemarks(), 20);
-            Object[] form = { "Status:", statusBox, "Remarks:", remarksField };
+            FacilityTheme.styleCombo(statusBox);
+            JTextField remarksField = FacilityTheme.field(20);
+            remarksField.setText(fp.getRemarks());
 
-            int choice = JOptionPane.showConfirmDialog(this, form, "Update " + id,
+            JPanel form = FacilityTheme.form(
+                    new String[] { "Status", "Remarks" },
+                    new javax.swing.JComponent[] { statusBox, remarksField });
+
+            int choice = JOptionPane.showConfirmDialog(this, form,
+                    "Update " + id + " - " + fp.getTitle(),
                     JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
             if (choice != JOptionPane.OK_OPTION) {
                 return;
@@ -173,26 +192,5 @@ public class FacilityProblemPanel extends JPanel {
 
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
-    }
-
-    /** Colours the Priority cell so urgent problems stand out. */
-    private static class PriorityRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object value,
-                boolean isSelected, boolean hasFocus, int row, int column) {
-            Component c = super.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, column);
-            if (!isSelected && value instanceof Priority) {
-                c.setForeground(Theme.TEXT);
-                switch ((Priority) value) {
-                    case CRITICAL: c.setBackground(Theme.DANGER_SOFT); break;
-                    case HIGH:     c.setBackground(Theme.ORANGE_SOFT); break;
-                    case MEDIUM:   c.setBackground(Theme.WARNING_SOFT); break;
-                    default:       c.setBackground(Theme.SUCCESS_SOFT); break;
-                }
-            } else if (!isSelected) {
-                c.setBackground(Theme.SURFACE);
-            }
-            return c;
-        }
     }
 }

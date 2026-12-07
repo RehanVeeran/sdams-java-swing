@@ -1,26 +1,24 @@
 package sdams.ui.facility;
 
-import sdams.ui.common.Theme;
 import java.awt.BorderLayout;
-import java.awt.Component;
+import java.awt.Color;
 import java.awt.FlowLayout;
 
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JLabel;
+import javax.swing.JComponent;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.ListSelectionModel;
-import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 
 import sdams.exception.DataAccessException;
 import sdams.model.Equipment;
 import sdams.model.Equipment.Status;
 import sdams.repository.EquipmentRepository;
+import sdams.ui.facility.FacilityTheme.CellRenderer;
+import sdams.ui.facility.FacilityTheme.Kind;
 import sdams.util.IdGenerator;
 import sdams.util.Validator;
 
@@ -30,6 +28,7 @@ public class EquipmentPanel extends JPanel {
     private static final String[] COLUMNS = {
         "ID", "Name", "Category", "Quantity", "Minimum", "Location", "Status"
     };
+    private static final int[] WIDTHS = { 70, 220, 140, 90, 90, 150, 110 };
     private static final int QUANTITY_COLUMN = 3;
     private static final int MINIMUM_COLUMN = 4;
     private static final int STATUS_COLUMN = 6;
@@ -43,42 +42,58 @@ public class EquipmentPanel extends JPanel {
         }
     };
     private final JTable table = new JTable(tableModel);
-    private final JTextField searchField = new JTextField(15);
+    private final JTextField searchField = FacilityTheme.field(16);
     private final JComboBox<String> statusFilter = new JComboBox<>();
 
     public EquipmentPanel() {
-        setLayout(new BorderLayout(8, 8));
+        FacilityTheme.stylePage(this, "Equipment Inventory",
+                "Manage equipment and watch for low stock (red rows)");
 
         statusFilter.addItem(ALL);
         for (Status s : Status.values()) {
             statusFilter.addItem(s.name());
         }
         statusFilter.setSelectedItem(Status.ACTIVE.name());   // hide inactive items by default
+        FacilityTheme.styleCombo(statusFilter);
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
-        top.add(new JLabel("Search:"));
-        top.add(searchField);
-        top.add(new JLabel("Status:"));
-        top.add(statusFilter);
-        JButton searchButton = new JButton("Search");
-        JButton clearButton = new JButton("Clear");
-        top.add(searchButton);
-        top.add(clearButton);
-        add(top, BorderLayout.NORTH);
+        JButton searchButton = FacilityTheme.button("Search", Kind.OUTLINE);
+        JButton clearButton = FacilityTheme.button("Clear", Kind.OUTLINE);
+        JButton addButton = FacilityTheme.button("Add", Kind.PRIMARY);
+        JButton editButton = FacilityTheme.button("Edit", Kind.DARK);
+        JButton deleteButton = FacilityTheme.button("Delete", Kind.DANGER);
 
-        table.setRowHeight(24);
-        table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        table.setDefaultRenderer(Object.class, new LowStockRenderer());
-        add(new JScrollPane(table), BorderLayout.CENTER);
+        JPanel filters = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        filters.setOpaque(false);
+        filters.add(FacilityTheme.label("Search"));
+        filters.add(searchField);
+        filters.add(FacilityTheme.label("Status"));
+        filters.add(statusFilter);
+        filters.add(searchButton);
+        filters.add(clearButton);
 
-        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.RIGHT));
-        JButton addButton = new JButton("Add");
-        JButton editButton = new JButton("Edit");
-        JButton deleteButton = new JButton("Delete");
-        bottom.add(addButton);
-        bottom.add(editButton);
-        bottom.add(deleteButton);
-        add(bottom, BorderLayout.SOUTH);
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
+        actions.setOpaque(false);
+        actions.add(addButton);
+        actions.add(editButton);
+        actions.add(deleteButton);
+
+        JPanel toolbar = new JPanel(new BorderLayout());
+        toolbar.setOpaque(false);
+        toolbar.add(filters, BorderLayout.CENTER);
+        toolbar.add(actions, BorderLayout.EAST);
+
+        JPanel card = FacilityTheme.card();
+        card.add(toolbar, BorderLayout.NORTH);
+        card.add(FacilityTheme.styleTable(table), BorderLayout.CENTER);
+        add(card, BorderLayout.CENTER);
+
+        // low-stock rows get a red tint; the status column shows a coloured badge
+        FacilityTheme.RowTint lowStockTint = row -> isLowStockRow(row) ? FacilityTheme.LOW_ROW : null;
+        for (int i = 0; i < COLUMNS.length; i++) {
+            boolean badge = (i == STATUS_COLUMN);
+            table.getColumnModel().getColumn(i).setCellRenderer(new CellRenderer(badge, lowStockTint));
+            table.getColumnModel().getColumn(i).setPreferredWidth(WIDTHS[i]);
+        }
 
         searchButton.addActionListener(e -> loadTable());
         searchField.addActionListener(e -> loadTable());
@@ -89,7 +104,13 @@ public class EquipmentPanel extends JPanel {
         deleteButton.addActionListener(e -> deleteSelected());
 
         loadTable();
-        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
+    }
+
+    private boolean isLowStockRow(int row) {
+        int quantity = (Integer) tableModel.getValueAt(row, QUANTITY_COLUMN);
+        int minimum = (Integer) tableModel.getValueAt(row, MINIMUM_COLUMN);
+        boolean inactive = tableModel.getValueAt(row, STATUS_COLUMN) == Status.INACTIVE;
+        return !inactive && quantity < minimum;
     }
 
     private void clearFilters() {
@@ -189,23 +210,29 @@ public class EquipmentPanel extends JPanel {
     /** One form for both Add (existing == null) and Edit. */
     private void openForm(Equipment existing) {
         boolean isNew = (existing == null);
-        JTextField nameField = new JTextField(isNew ? "" : existing.getName(), 20);
-        JTextField categoryField = new JTextField(isNew ? "" : existing.getCategory(), 20);
-        JTextField quantityField = new JTextField(isNew ? "" : String.valueOf(existing.getQuantity()), 20);
-        JTextField minimumField = new JTextField(isNew ? "" : String.valueOf(existing.getMinimumStock()), 20);
-        JTextField locationField = new JTextField(isNew ? "" : existing.getLocation(), 20);
+        JTextField nameField = FacilityTheme.field(20);
+        JTextField categoryField = FacilityTheme.field(20);
+        JTextField quantityField = FacilityTheme.field(20);
+        JTextField minimumField = FacilityTheme.field(20);
+        JTextField locationField = FacilityTheme.field(20);
         JComboBox<Status> statusBox = new JComboBox<>(Status.values());
+        FacilityTheme.styleCombo(statusBox);
         if (!isNew) {
+            nameField.setText(existing.getName());
+            categoryField.setText(existing.getCategory());
+            quantityField.setText(String.valueOf(existing.getQuantity()));
+            minimumField.setText(String.valueOf(existing.getMinimumStock()));
+            locationField.setText(existing.getLocation());
             statusBox.setSelectedItem(existing.getStatus());
         }
 
-        Object[] form = isNew
-                ? new Object[] { "Name:", nameField, "Category:", categoryField,
-                                 "Quantity:", quantityField, "Minimum stock:", minimumField,
-                                 "Location:", locationField }
-                : new Object[] { "Name:", nameField, "Category:", categoryField,
-                                 "Quantity:", quantityField, "Minimum stock:", minimumField,
-                                 "Location:", locationField, "Status:", statusBox };
+        JPanel form = isNew
+                ? FacilityTheme.form(
+                        new String[] { "Name", "Category", "Quantity", "Minimum stock", "Location" },
+                        new JComponent[] { nameField, categoryField, quantityField, minimumField, locationField })
+                : FacilityTheme.form(
+                        new String[] { "Name", "Category", "Quantity", "Minimum stock", "Location", "Status" },
+                        new JComponent[] { nameField, categoryField, quantityField, minimumField, locationField, statusBox });
         String title = isNew ? "Add equipment" : "Edit " + existing.getEquipmentId();
 
         while (true) {
@@ -263,28 +290,5 @@ public class EquipmentPanel extends JPanel {
 
     private void showError(String message) {
         JOptionPane.showMessageDialog(this, message, "Error", JOptionPane.ERROR_MESSAGE);
-    }
-
-    /** Red rows = below minimum stock, grey text = inactive item. */
-    private class LowStockRenderer extends DefaultTableCellRenderer {
-        @Override
-        public Component getTableCellRendererComponent(JTable t, Object value,
-                boolean isSelected, boolean hasFocus, int row, int column) {
-            Component c = super.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, column);
-            if (isSelected) {
-                return c;
-            }
-            int quantity = (Integer) tableModel.getValueAt(row, QUANTITY_COLUMN);
-            int minimum = (Integer) tableModel.getValueAt(row, MINIMUM_COLUMN);
-            boolean inactive = tableModel.getValueAt(row, STATUS_COLUMN) == Status.INACTIVE;
-
-            c.setForeground(inactive ? Theme.TEXT_MUTED : Theme.TEXT);
-            if (!inactive && quantity < minimum) {
-                c.setBackground(Theme.DANGER_SOFT);
-            } else {
-                c.setBackground(Theme.SURFACE);
-            }
-            return c;
-        }
     }
 }
