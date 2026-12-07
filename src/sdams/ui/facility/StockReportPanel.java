@@ -1,7 +1,7 @@
 package sdams.ui.facility;
 
+import sdams.ui.common.Theme;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.awt.Font;
@@ -63,6 +63,7 @@ public class StockReportPanel extends JPanel {
 
         refreshButton.addActionListener(e -> loadReport());
         loadReport();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     private void loadReport() {
@@ -99,9 +100,9 @@ public class StockReportPanel extends JPanel {
                 boolean isSelected, boolean hasFocus, int row, int column) {
             Component c = super.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, column);
             if (!isSelected) {
-                c.setForeground(Color.BLACK);
+                c.setForeground(Theme.TEXT);
                 boolean low = "LOW".equals(tableModel.getValueAt(row, LEVEL_COLUMN));
-                c.setBackground(low ? new Color(255, 205, 210) : Color.WHITE);
+                c.setBackground(low ? Theme.DANGER_SOFT : Theme.SURFACE);
             }
             return c;
         }

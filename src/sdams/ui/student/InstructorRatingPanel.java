@@ -1,5 +1,6 @@
 package sdams.ui.student;
 
+import sdams.ui.common.Theme;
 import sdams.model.Attendance;
 import sdams.model.Attendance.Status;
 import sdams.model.Rating;
@@ -17,12 +18,10 @@ import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.ListSelectionModel;
-import javax.swing.UIManager;
 import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
 import java.time.LocalDate;
@@ -76,6 +75,7 @@ public class InstructorRatingPanel extends JPanel {
         add(center, BorderLayout.CENTER);
 
         refresh();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     /** Reload both tables. */
@@ -134,7 +134,7 @@ public class InstructorRatingPanel extends JPanel {
         int len = commentArea.getText().length();
         counterLabel.setText(len + " / " + MAX_COMMENT);
         counterLabel.setForeground(len > MAX_COMMENT
-                ? Color.RED : UIManager.getColor("Label.foreground"));
+                ? Theme.DANGER : Theme.TEXT_MUTED);
     }
 
     // ---------- data loading ----------

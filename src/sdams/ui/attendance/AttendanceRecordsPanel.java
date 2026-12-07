@@ -1,5 +1,6 @@
 package sdams.ui.attendance;
 
+import sdams.ui.common.Theme;
 import sdams.model.Attendance;
 import sdams.model.Attendance.Status;
 import sdams.repository.AttendanceRepository;
@@ -86,6 +87,7 @@ public class AttendanceRecordsPanel extends JPanel {
         clearBtn.addActionListener(e -> clear());
 
         search();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     /** Reload results (call this when the tab is shown). */

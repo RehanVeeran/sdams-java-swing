@@ -1,5 +1,6 @@
 package sdams.ui.student;
 
+import sdams.ui.common.Theme;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -27,6 +28,7 @@ public class MyBookingsPanel extends SearchableTablePanel {
         buttonBar.add(cancel);
         buttonBar.add(resched);
         refresh();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     @Override

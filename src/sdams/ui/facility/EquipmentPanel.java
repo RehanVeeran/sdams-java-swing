@@ -1,7 +1,7 @@
 package sdams.ui.facility;
 
+import sdams.ui.common.Theme;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 
@@ -89,6 +89,7 @@ public class EquipmentPanel extends JPanel {
         deleteButton.addActionListener(e -> deleteSelected());
 
         loadTable();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     private void clearFilters() {
@@ -277,11 +278,11 @@ public class EquipmentPanel extends JPanel {
             int minimum = (Integer) tableModel.getValueAt(row, MINIMUM_COLUMN);
             boolean inactive = tableModel.getValueAt(row, STATUS_COLUMN) == Status.INACTIVE;
 
-            c.setForeground(inactive ? Color.GRAY : Color.BLACK);
+            c.setForeground(inactive ? Theme.TEXT_MUTED : Theme.TEXT);
             if (!inactive && quantity < minimum) {
-                c.setBackground(new Color(255, 205, 210));
+                c.setBackground(Theme.DANGER_SOFT);
             } else {
-                c.setBackground(Color.WHITE);
+                c.setBackground(Theme.SURFACE);
             }
             return c;
         }

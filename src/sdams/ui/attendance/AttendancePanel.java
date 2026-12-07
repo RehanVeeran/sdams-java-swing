@@ -1,5 +1,6 @@
 package sdams.ui.attendance;
 
+import sdams.ui.common.Theme;
 import sdams.model.Attendance;
 import sdams.model.Attendance.Status;
 import sdams.repository.AttendanceRepository;
@@ -91,6 +92,7 @@ public class AttendancePanel extends JPanel {
         saveBtn.addActionListener(e -> save());
 
         refresh();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     /** Re-read the bookings and show the current class/date. */

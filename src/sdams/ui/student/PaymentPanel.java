@@ -1,5 +1,6 @@
 package sdams.ui.student;
 
+import sdams.ui.common.Theme;
 import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.time.LocalDate;
@@ -43,6 +44,7 @@ public class PaymentPanel extends JPanel {
         add(form, BorderLayout.NORTH);
         add(history, BorderLayout.CENTER);
         refresh();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     /** Reload both the unpaid list and the history (called after bookings change). */

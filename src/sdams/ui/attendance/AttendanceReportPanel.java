@@ -1,5 +1,6 @@
 package sdams.ui.attendance;
 
+import sdams.ui.common.Theme;
 import sdams.repository.AttendanceRepository;
 
 import javax.swing.BorderFactory;
@@ -12,7 +13,6 @@ import javax.swing.JTable;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 import java.util.Locale;
@@ -67,8 +67,8 @@ public class AttendanceReportPanel extends JPanel {
                         t, value, selected, focus, row, col);
                 if (!selected) {
                     if (isBelowThreshold(t.getModel().getValueAt(row, PERCENT_COLUMN))) {
-                        c.setBackground(new Color(255, 205, 205));
-                        c.setForeground(new Color(150, 0, 0));
+                        c.setBackground(Theme.DANGER_SOFT);
+                        c.setForeground(Theme.DANGER_TEXT);
                     } else {
                         c.setBackground(t.getBackground());
                         c.setForeground(t.getForeground());
@@ -84,6 +84,7 @@ public class AttendanceReportPanel extends JPanel {
         byClass.addActionListener(e -> generate());
 
         generate();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     /** Reload the report (call this when the tab is shown). */

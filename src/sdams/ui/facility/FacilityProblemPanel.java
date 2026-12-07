@@ -1,7 +1,7 @@
 package sdams.ui.facility;
 
+import sdams.ui.common.Theme;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
 
@@ -87,6 +87,7 @@ public class FacilityProblemPanel extends JPanel {
         updateButton.addActionListener(e -> updateSelected());
 
         loadTable();
+        Theme.style(this);   // shared SDAMS look (UI_GUIDE.md)
     }
 
     private void clearFilters() {
@@ -181,15 +182,15 @@ public class FacilityProblemPanel extends JPanel {
                 boolean isSelected, boolean hasFocus, int row, int column) {
             Component c = super.getTableCellRendererComponent(t, value, isSelected, hasFocus, row, column);
             if (!isSelected && value instanceof Priority) {
-                c.setForeground(Color.BLACK);
+                c.setForeground(Theme.TEXT);
                 switch ((Priority) value) {
-                    case CRITICAL: c.setBackground(new Color(231, 76, 60)); break;
-                    case HIGH:     c.setBackground(new Color(243, 156, 18)); break;
-                    case MEDIUM:   c.setBackground(new Color(247, 220, 111)); break;
-                    default:       c.setBackground(new Color(130, 224, 170)); break;
+                    case CRITICAL: c.setBackground(Theme.DANGER_SOFT); break;
+                    case HIGH:     c.setBackground(Theme.ORANGE_SOFT); break;
+                    case MEDIUM:   c.setBackground(Theme.WARNING_SOFT); break;
+                    default:       c.setBackground(Theme.SUCCESS_SOFT); break;
                 }
             } else if (!isSelected) {
-                c.setBackground(Color.WHITE);
+                c.setBackground(Theme.SURFACE);
             }
             return c;
         }

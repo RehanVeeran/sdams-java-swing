@@ -1,7 +1,11 @@
 package sdams.ui.common;
 
 import java.awt.BasicStroke;
+import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Container;
+import java.awt.GridBagLayout;
+import java.awt.LayoutManager;
 import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Dimension;
@@ -21,6 +25,13 @@ import javax.swing.JComboBox;
 import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTabbedPane;
+import javax.swing.JTextArea;
+import javax.swing.JToggleButton;
+import javax.swing.border.Border;
+import javax.swing.border.TitledBorder;
+import javax.swing.plaf.UIResource;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.UIManager;
@@ -30,6 +41,7 @@ import javax.swing.border.LineBorder;
 import javax.swing.plaf.basic.BasicButtonUI;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.JTableHeader;
+import javax.swing.table.TableCellRenderer;
 import javax.swing.text.JTextComponent;
 
 /**
@@ -69,6 +81,13 @@ public final class Theme {
     public static final Color WARNING     = new Color(0xF59E0B);
     public static final Color DANGER      = new Color(0xDC2626);
     public static final Color DANGER_DARK = new Color(0xB91C1C);
+
+    // Soft status backgrounds for table cells (low stock, high priority, poor attendance...)
+    public static final Color DANGER_SOFT  = new Color(0xFEE2E2);
+    public static final Color DANGER_TEXT  = new Color(0x991B1B);
+    public static final Color WARNING_SOFT = new Color(0xFEF3C7);
+    public static final Color ORANGE_SOFT  = new Color(0xFFEDD5);
+    public static final Color SUCCESS_SOFT = new Color(0xDCFCE7);
 
     // ------------------------------------------------------------ Fonts
     private static final String FAMILY = pickFamily();
@@ -358,6 +377,275 @@ public final class Theme {
         pane.setBorder(new EmptyBorder(0, 0, 0, 0));
         pane.getViewport().setBackground(SURFACE);
         pane.setBackground(SURFACE);
+    }
+
+    // ------------------------------------------------------------ Whole-screen styling
+    /**
+     * Styles a whole screen in one call, for screens built with plain Swing components.
+     * Put it as the LAST line of the screen's constructor:  Theme.style(this);
+     *
+     * It only changes the look, never the behaviour:
+     *  - the screen becomes transparent on the page, its search/filter bar and tables sit in white cards
+     *  - buttons get the theme colours by their text (Delete/Cancel Booking = danger,
+     *    Search/Save/Add/Pay/Book/Submit = primary, the rest = secondary)
+     *  - tables get the navy header and zebra rows; a table's OWN colour renderer is kept
+     *  - text fields, combo boxes, check/radio buttons, labels and titled boxes get the theme fonts
+     */
+    public static void style(JComponent screen) {
+        screen.setOpaque(false);
+        if (screen.getBorder() instanceof EmptyBorder) {
+            screen.setBorder(null);   // the app shell already pads the page
+        }
+        LayoutManager layout = screen.getLayout();
+        if (layout instanceof BorderLayout) {
+            ((BorderLayout) layout).setHgap(14);
+            ((BorderLayout) layout).setVgap(14);
+            Component north = ((BorderLayout) layout).getLayoutComponent(BorderLayout.NORTH);
+            if (north instanceof JPanel && !(north instanceof Card)
+                    && !(((JPanel) north).getBorder() instanceof TitledBorder)) {
+                wrapInCard(north);
+            }
+        }
+        styleTree(screen);
+    }
+
+    private static void styleTree(Container c) {
+        for (Component k : c.getComponents()) {
+            styleOne(k);
+        }
+    }
+
+    private static void styleOne(Component k) {
+        if (k instanceof JScrollPane) {
+            JScrollPane sp = (JScrollPane) k;
+            Component view = sp.getViewport().getView();
+            if (view instanceof JTable) {
+                styleTable((JTable) view);
+                scroll(sp);
+                if (!(sp.getParent() instanceof Card)) {
+                    wrapInCard(sp);
+                }
+            } else if (view instanceof JTextArea) {
+                JTextArea area = (JTextArea) view;
+                area.setFont(area.getFont().getFamily().equals(Font.MONOSPACED) ? area.getFont() : BODY);
+                area.setForeground(TEXT);
+                area.setBackground(SURFACE);
+                area.setBorder(new EmptyBorder(6, 10, 6, 10));
+                sp.setBorder(new LineBorder(BORDER, 1, true));
+            } else if (view instanceof Container) {
+                sp.setOpaque(false);
+                sp.getViewport().setOpaque(false);
+                styleTree((Container) view);
+            }
+            return;
+        }
+        if (k instanceof JTable) {
+            styleTable((JTable) k);
+            return;
+        }
+        if (k instanceof JButton) {
+            styleButtonByText((JButton) k);
+            return;
+        }
+        if (k instanceof JTextArea) {
+            return;   // handled with its scroll pane
+        }
+        if (k instanceof JTextComponent) {
+            field((JTextComponent) k);
+            return;
+        }
+        if (k instanceof JComboBox) {
+            combo((JComboBox<?>) k);
+            return;
+        }
+        if (k instanceof JToggleButton && !(k instanceof Pill)) {
+            option((AbstractButton) k);
+            return;
+        }
+        if (k instanceof JLabel) {
+            JLabel l = (JLabel) k;
+            boolean bold = l.getFont() != null && l.getFont().isBold();
+            l.setFont(bold ? BODY_BOLD : BODY);
+            if (l.getForeground() instanceof UIResource) {
+                l.setForeground(TEXT);
+            }
+            return;
+        }
+        if (k instanceof JTabbedPane) {
+            k.setFont(BODY_BOLD);
+            styleTree((Container) k);
+            return;
+        }
+        if (k instanceof Card) {
+            styleTree((Container) k);
+            return;
+        }
+        if (k instanceof JComponent && ((JComponent) k).getBorder() instanceof TitledBorder
+                && !(k instanceof JPanel)) {
+            ((TitledBorder) ((JComponent) k).getBorder()).setTitleFont(BODY_BOLD);
+        }
+        if (k instanceof JPanel) {
+            JPanel p = (JPanel) k;
+            Border b = p.getBorder();
+            p.setOpaque(false);
+            if (b instanceof EmptyBorder) {
+                p.setBorder(null);
+            }
+            if (b instanceof TitledBorder) {
+                // a titled box becomes a white rounded Card with a navy heading
+                String title = ((TitledBorder) b).getTitle();
+                p.setBorder(null);
+                styleTree(p);
+                Card card = wrapInCard(p);
+                if (card != null && title != null && !title.isEmpty()) {
+                    JLabel heading = new JLabel(title);
+                    heading.setFont(BODY_BOLD);
+                    heading.setForeground(NAVY);
+                    heading.setBorder(new EmptyBorder(2, 2, 6, 0));
+                    card.add(heading, BorderLayout.NORTH);
+                }
+                return;
+            }
+            styleTree(p);
+            // a search bar above a table (inside a sub-panel) also goes in a card
+            if (p.getLayout() instanceof BorderLayout) {
+                BorderLayout bl = (BorderLayout) p.getLayout();
+                Component north = bl.getLayoutComponent(BorderLayout.NORTH);
+                Component center = bl.getLayoutComponent(BorderLayout.CENTER);
+                if (north instanceof JPanel && !(north instanceof Card) && center instanceof Card) {
+                    wrapInCard(north);
+                }
+                bl.setVgap(Math.max(bl.getVgap(), 12));
+            }
+            return;
+        }
+        if (k instanceof Container) {
+            styleTree((Container) k);
+        }
+    }
+
+    /** Theme colours by the button's text (decided once, when the screen is styled). */
+    private static void styleButtonByText(JButton b) {
+        String t = b.getText() == null ? "" : b.getText().toLowerCase();
+        if (t.contains("delete") || t.contains("remove") || t.startsWith("cancel ")) {
+            danger(b);
+        } else if (t.contains("image") || t.contains("export") || t.contains("print")) {
+            dark(b);
+        } else if (t.startsWith("search") || t.startsWith("save") || t.startsWith("add")
+                || t.startsWith("pay") || t.startsWith("book") || t.startsWith("submit")
+                || t.startsWith("apply") || t.startsWith("generate") || t.startsWith("log in")) {
+            primary(b);
+        } else {
+            secondary(b);
+        }
+    }
+
+    /** Like table(...), but keeps a renderer the screen set itself (status colours etc.). */
+    private static void styleTable(JTable table) {
+        TableCellRenderer ownObject = table.getDefaultRenderer(Object.class);
+        boolean customObject = !(ownObject instanceof UIResource);
+        table(table);
+        if (customObject) {
+            table.setDefaultRenderer(Object.class, ownObject);
+        }
+    }
+
+    /** Puts a component inside a white rounded Card, in the same place of its parent. */
+    private static Card wrapInCard(Component comp) {
+        Container parent = comp.getParent();
+        if (parent == null) {
+            return null;
+        }
+        LayoutManager layout = parent.getLayout();
+        Object constraints = null;
+        if (layout instanceof BorderLayout) {
+            constraints = ((BorderLayout) layout).getConstraints(comp);
+        } else if (layout instanceof GridBagLayout) {
+            constraints = ((GridBagLayout) layout).getConstraints(comp);
+        }
+        int index = -1;
+        Component[] siblings = parent.getComponents();
+        for (int i = 0; i < siblings.length; i++) {
+            if (siblings[i] == comp) {
+                index = i;
+            }
+        }
+        parent.remove(comp);
+        Card card = new Card();
+        card.setBorder(new EmptyBorder(6, 4, 6, 4));
+        card.add(comp, BorderLayout.CENTER);
+        if (comp instanceof JPanel && ((JPanel) comp).getLayout() instanceof java.awt.FlowLayout
+                && !(((JPanel) comp).getLayout() instanceof WrapLayout)) {
+            java.awt.FlowLayout old = (java.awt.FlowLayout) ((JPanel) comp).getLayout();
+            // a long row of filters moves to a second line instead of being cut off
+            ((JPanel) comp).setLayout(new WrapLayout(old.getAlignment(), 6, old.getVgap()));
+        }
+        if (comp instanceof JComponent) {
+            ((JComponent) comp).setOpaque(false);
+        }
+        parent.add(card, constraints, index);
+        return card;
+    }
+
+    /** A FlowLayout that moves components to the next line when the row is full. */
+    private static final class WrapLayout extends java.awt.FlowLayout {
+        private static final long serialVersionUID = 1L;
+
+        WrapLayout(int align, int hgap, int vgap) {
+            super(align, hgap, vgap);
+        }
+
+        @Override
+        public Dimension preferredLayoutSize(Container target) {
+            return size(target, true);
+        }
+
+        @Override
+        public Dimension minimumLayoutSize(Container target) {
+            Dimension d = size(target, false);
+            d.width -= getHgap() + 1;
+            return d;
+        }
+
+        private Dimension size(Container target, boolean preferred) {
+            synchronized (target.getTreeLock()) {
+                Container scope = target;
+                while (scope.getSize().width == 0 && scope.getParent() != null) {
+                    scope = scope.getParent();
+                }
+                int targetWidth = scope.getSize().width;
+                if (targetWidth == 0) {
+                    targetWidth = Integer.MAX_VALUE;
+                }
+                Insets insets = target.getInsets();
+                int maxWidth = targetWidth - (insets.left + insets.right + getHgap() * 2) - 24;
+                Dimension dim = new Dimension(0, 0);
+                int rowWidth = 0;
+                int rowHeight = 0;
+                for (Component m : target.getComponents()) {
+                    if (!m.isVisible()) {
+                        continue;
+                    }
+                    Dimension d = preferred ? m.getPreferredSize() : m.getMinimumSize();
+                    if (rowWidth + d.width > maxWidth && rowWidth > 0) {
+                        dim.width = Math.max(dim.width, rowWidth);
+                        dim.height += rowHeight + getVgap();
+                        rowWidth = 0;
+                        rowHeight = 0;
+                    }
+                    if (rowWidth != 0) {
+                        rowWidth += getHgap();
+                    }
+                    rowWidth += d.width;
+                    rowHeight = Math.max(rowHeight, d.height);
+                }
+                dim.width = Math.max(dim.width, rowWidth);
+                dim.height += rowHeight;
+                dim.width += insets.left + insets.right + getHgap() * 2;
+                dim.height += insets.top + insets.bottom + getVgap() * 2;
+                return dim;
+            }
+        }
     }
 
     // ------------------------------------------------------------ Messages
