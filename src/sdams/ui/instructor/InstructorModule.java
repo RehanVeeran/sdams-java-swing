@@ -30,10 +30,12 @@ public class InstructorModule implements RoleModule {
             RatingsPanel ratings = new RatingsPanel();
             ratings.refresh();
             return ratings;
+        case "Facility Problems":
+            FacilityPanel facility = new FacilityPanel();
+            facility.refresh();
+            return facility;
         default:
-            JPanel soon = new JPanel();
-            soon.add(new JLabel("Coming soon"));
-            return soon;
+            return new JPanel();
     }
     }
 }
