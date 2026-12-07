@@ -1,0 +1,5 @@
+id|name|category|quantity|minimumStock|location|status
+EQ001|Punching bag|Training|10|4|Hall A|ACTIVE
+EQ002|Boxing gloves|Protective|3|6|Store Room|ACTIVE
+EQ003|Training mats|Floor|9|5|Hall B|ACTIVE
+EQ004|mouth guards|protective|5|2|Store Room|INACTIVE
