@@ -2,6 +2,7 @@ package sdams.ui.instructor;
 
 import java.util.List;
 
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 
 import sdams.ui.common.RoleModule;
@@ -15,11 +16,24 @@ public class InstructorModule implements RoleModule {
 
     @Override
     public List<String> getMenuItems() {
-        return List.of();        // teammate fills this in
+        return List.of("My Class Schedule", "My Ratings", "Facility Problems");        
     }
 
     @Override
     public JPanel getScreen(String menuItem) {
-        return new JPanel();     // teammate fills this in
+    	switch (menuItem) {
+        case "My Class Schedule":
+            SchedulePanel schedule = new SchedulePanel();
+            schedule.refresh();
+            return schedule;
+        case "My Ratings":
+            RatingsPanel ratings = new RatingsPanel();
+            ratings.refresh();
+            return ratings;
+        default:
+            JPanel soon = new JPanel();
+            soon.add(new JLabel("Coming soon"));
+            return soon;
+    }
     }
 }
