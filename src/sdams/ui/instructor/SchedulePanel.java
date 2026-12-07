@@ -81,12 +81,18 @@ public class SchedulePanel extends JPanel {
 		add(buttonPanel, BorderLayout.SOUTH);
 
 		editBtn = new JButton("Edit");
+		editBtn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				editSelectedClass();
+				
+			}
+		});
 		buttonPanel.add(editBtn);
 
 		addBtn = new JButton("Add Class");
 		addBtn.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
-				addNewClass();
+				openClassForm(null);
 			}
 		});
 		buttonPanel.add(addBtn);
@@ -166,9 +172,22 @@ public class SchedulePanel extends JPanel {
 		}
 	}
 
-	private void addNewClass() {
+	private void openClassForm(ClassSession existing) {
 		ClassFormPanel form = new ClassFormPanel();
-		int result = JOptionPane.showConfirmDialog(this, form, "Add Class", JOptionPane.OK_CANCEL_OPTION,
+		String title = "Add Class";
+		if (existing != null) {
+			title = "Edit Class";
+		}
+		if (existing != null) {
+			form.getDisciplineBox().setSelectedItem(existing.getDiscipline());
+			form.getDateField().setText(existing.getDate().toString());
+			form.getStartField().setText(existing.getStartTime().toString());
+			form.getEndField().setText(existing.getEndTime().toString());
+			form.getRoomField().setText(existing.getRoom());
+			form.getCapacityField().setText(String.valueOf(existing.getCapacity()));
+			form.getFeeField().setText(String.valueOf(existing.getFee()));
+		}
+		int result = JOptionPane.showConfirmDialog(this, form, title, JOptionPane.OK_CANCEL_OPTION,
 				JOptionPane.PLAIN_MESSAGE);
 		if (result != JOptionPane.OK_OPTION) {
 			return;
@@ -237,16 +256,90 @@ public class SchedulePanel extends JPanel {
 		}
 
 		try {
-			String newId = IdGenerator.nextId("CLS", repo.findAllIds());
 			String myId = Session.getCurrentUser().getId();
-			ClassSession c = new ClassSession(newId, discipline, myId, date, start, end, room, capacity, fee,
-					"SCHEDULED");
-			repo.add(c);
-			refresh();
-			Theme.info(this, "Class " + newId + " has been added.");
+			String ignoreId = "";
+			if (existing != null) {
+				ignoreId = existing.getId();
+			}
+			String clash = findClash(date, start, end, room, myId, ignoreId);
+			if (clash != null) {
+				Theme.warn(this, clash);
+				return;
+			}
+			if (existing == null) {
+				String newId = IdGenerator.nextId("CLS", repo.findAllIds());
+				ClassSession c = new ClassSession(newId, discipline, myId, date, start, end, room, capacity, fee,
+						"SCHEDULED");
+				repo.add(c);
+				refresh();
+				Theme.info(this, "Class " + newId + " has been added.");
+
+			} else {
+
+				existing.setDiscipline(discipline);
+				existing.setDate(date);
+				existing.setStartTime(start);
+				existing.setEndTime(end);
+				existing.setRoom(room);
+				existing.setCapacity(capacity);
+				existing.setFee(fee);
+				repo.update(existing);
+				refresh();
+				Theme.info(this, "Class " + existing.getId() + " has been updated.");
+
+			}
 
 		} catch (DataAccessException e) {
 			Theme.error(this, e.getMessage());
 		}
 	}
+
+	private String findClash(LocalDate date, LocalTime start, LocalTime end, String room, String myId, String ignoreId)
+			throws DataAccessException {
+		for (ClassSession other : repo.findAll()) {
+			if (other.getId().equals(ignoreId)) {
+				continue;
+			}
+			if (other.getStatus().equals("CANCELLED")) {
+				continue;
+			}
+			if (!other.getDate().equals(date)) {
+				continue;
+			}
+			boolean overlaps = start.isBefore(other.getEndTime()) && other.getStartTime().isBefore(end);
+			if (!overlaps) {
+				continue;
+			}
+			if (other.getInstructorId().equals(myId)) {
+				return "You already have class " + other.getId() + " at that time";
+			}
+			if (other.getRoom().equalsIgnoreCase(room)) {
+				return "Room " + room + " is already booked by class " + other.getId() + " at that time.";
+			}
+		}
+		return null;
+
+	}
+	private void editSelectedClass() {
+		int row = scheduleTable.getSelectedRow();
+		if (row == -1) {
+			Theme.warn(this, "Select a Class to Edit");
+		
+			return;
+		}	
+		String id = model.getValueAt(row, 0).toString();
+			
+		try {
+		    ClassSession c = repo.findById(id).get();
+		    if (c.getStatus().equals("CANCELLED")) {
+		        Theme.warn(this, "Cancelled classes cannot be edited.");
+		        return;
+		    }
+		    openClassForm(c);
+		} catch (DataAccessException e) {
+		    Theme.error(this, e.getMessage());
+		}
+		
+	}
+	
 }
