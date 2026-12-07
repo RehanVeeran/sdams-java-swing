@@ -12,13 +12,15 @@ import java.util.List;
 import java.util.TreeSet;
 
 /**
- * Reads data/bookings.txt directly. Only bookings whose status is BOOKED are
+ * Reads data/bookings.txt directly. Only bookings whose status is CONFIRMED (or BOOKED) are
  * returned, so CANCELLED bookings never appear on the attendance screen.
  * The file is re-read on every call, so new bookings show up straight away.
  */
 public class FileBookingLookup implements BookingLookup {
 
-    private static final String ACTIVE_STATUS = "BOOKED";
+    // The Student module (Booking.CONFIRMED) writes CONFIRMED; BOOKED is kept for older lines.
+    private static final String ACTIVE_STATUS = "CONFIRMED";
+    private static final String OLD_ACTIVE_STATUS = "BOOKED";
 
     private final Path file;
 
@@ -66,7 +68,8 @@ public class FileBookingLookup implements BookingLookup {
                 if (line.trim().isEmpty()) continue;
                 try {
                     BookingRecord b = BookingRecord.fromFileString(line);
-                    if (ACTIVE_STATUS.equalsIgnoreCase(b.getStatus())) result.add(b);
+                    if (ACTIVE_STATUS.equalsIgnoreCase(b.getStatus())
+                            || OLD_ACTIVE_STATUS.equalsIgnoreCase(b.getStatus())) result.add(b);
                 } catch (RuntimeException badLine) {
                     // skip a malformed line instead of crashing the screen
                 }

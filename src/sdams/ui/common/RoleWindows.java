@@ -3,16 +3,20 @@ package sdams.ui.common;
 import javax.swing.JFrame;
 
 import sdams.model.Role;
+import sdams.ui.attendance.AttendanceModule;
+import sdams.ui.facility.FacilityModule;
 import sdams.ui.manager.ManagerFrame;
+import sdams.ui.student.StudentModule;
 
 /**
- * TEAMMATES: this is the ONE place where the login opens your role's window.
- * Replace "return null;" in YOUR role's block with your frame, for example:
+ * The ONE place where the login opens each role's window.
+ * A role whose module has menu items gets a ModuleFrame (shared sidebar and theme).
+ *
+ * TEAMMATES (Administrator, Instructor): when your RoleModule has menu items, replace
+ * "return null;" in your block with, for example:
  *
  *     case ADMIN:
- *         return new AdminFrame(userName);
- *
- * Your frame extends BaseFrame (see UI_GUIDE.md). Edit only your own block.
+ *         return new ModuleFrame(userName, "Administrator", new AdminModule());
  */
 public final class RoleWindows {
 
@@ -25,24 +29,21 @@ public final class RoleWindows {
             case MANAGER:
                 return new ManagerFrame(userName);
 
+            case STUDENT:
+                return new ModuleFrame(userName, "Student", new StudentModule());
+
+            case ATTENDANCE:
+                return new ModuleFrame(userName, "Attendance Officer", new AttendanceModule());
+
+            case FACILITY:
+                return new ModuleFrame(userName, "Facilities Officer", new FacilityModule());
+
             case ADMIN:
-                // TODO Administrator teammate: return new AdminFrame(userName);
+                // TODO Administrator teammate: AdminModule has no screens yet
                 return null;
 
             case INSTRUCTOR:
-                // TODO Instructor teammate: return new InstructorFrame(userName);
-                return null;
-
-            case STUDENT:
-                // TODO Student teammate: return new StudentFrame(userName);
-                return null;
-
-            case FACILITY:
-                // TODO Facilities teammate: return new FacilityFrame(userName);
-                return null;
-
-            case ATTENDANCE:
-                // TODO Attendance teammate: return new AttendanceFrame(userName);
+                // TODO Instructor teammate: InstructorModule has no screens yet
                 return null;
 
             default:

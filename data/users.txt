@@ -5,3 +5,16 @@ INS001|Irene Instructor|instructor@sdams.test|0123450003|teach123|ACTIVE|INSTRUC
 STU001|M Deco|student@sdams.test|0123450004|study123|ACTIVE|STUDENT
 FAC001|Fiona Facilities|facility@sdams.test|0123450005|facil123|ACTIVE|FACILITY
 ATT001|Alex Attendance|attendance@sdams.test|0123450006|attend123|ACTIVE|ATTENDANCE
+ADM002|Aisha Karim|aisha@sdams.test|0129876543|admin234|ACTIVE|ADMIN
+ADM003|Lina Ortega|lina@sdams.test|0191122334|admin345|INACTIVE|ADMIN
+INS002|Kenji Mori|kenji@sdams.test|0145566778|teach234|ACTIVE|INSTRUCTOR
+INS003|Sara Lim|sara@sdams.test|0163344556|teach345|ACTIVE|INSTRUCTOR
+INS004|Rizal Hakim|rizal@sdams.test|0122233445|teach456|ACTIVE|INSTRUCTOR
+FAC002|Nora Aziz|nora@sdams.test|0187788990|facil234|ACTIVE|FACILITY
+ATT002|Priya Nair|priya@sdams.test|0137766554|attend234|ACTIVE|ATTENDANCE
+STU002|Ethan Lau|ethan@sdams.test|0151234002|study234|ACTIVE|STUDENT
+STU003|Aiman Hakimi|aiman@sdams.test|0151234003|study345|ACTIVE|STUDENT
+STU004|Alya Sofea|alya@sdams.test|0151234004|study456|ACTIVE|STUDENT
+STU005|Mei Xin Lee|meixin@sdams.test|0151234005|study567|ACTIVE|STUDENT
+STU006|Ravi Kumar|ravi@sdams.test|0151234006|study678|ACTIVE|STUDENT
+STU007|Nurul Aina|nurul@sdams.test|0151234007|study789|ACTIVE|STUDENT

@@ -34,9 +34,20 @@ public class ClassInfo {
     public boolean hasTimes() { return startTime != null && endTime != null; }
     public boolean isCancelled() { return "CANCELLED".equalsIgnoreCase(status); }
 
-    /** Parses one line; throws on a malformed line. */
+    /**
+     * Parses one line; throws on a malformed line.
+     * Accepts the shared format written by the Instructor module (ClassSessionRepository):
+     *   CLASS_ID|DISCIPLINE|INSTRUCTOR_ID|DATE|START|END|ROOM|CAPACITY|FEE|STATUS
+     * and the older student-only format CLASS_ID|NAME|DISCIPLINE|INSTRUCTOR_ID|FEE[...].
+     */
     public static ClassInfo fromLine(String line) {
         String[] p = line.split("\\|", -1);
+        if (p.length == 10 && p[3].trim().matches("\\d{4}-\\d{2}-\\d{2}")) {
+            for (int i = 0; i < p.length; i++) p[i] = p[i].trim();
+            String name = p[1] + " (" + p[3] + " " + p[4] + ", " + p[6] + ")";
+            return new ClassInfo(p[0], name, p[1], p[2], Double.parseDouble(p[8]),
+                    Integer.parseInt(p[7]), LocalTime.parse(p[4]), LocalTime.parse(p[5]), p[9]);
+        }
         if (p.length < 5) throw new IllegalArgumentException("Expected at least 5 fields but found " + p.length);
         for (int i = 0; i < p.length; i++) p[i] = p[i].trim();
         int capacity = (p.length > 5 && !p[5].isEmpty()) ? Integer.parseInt(p[5]) : DEFAULT_CAPACITY;

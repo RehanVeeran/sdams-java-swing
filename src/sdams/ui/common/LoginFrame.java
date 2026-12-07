@@ -22,9 +22,11 @@ import javax.swing.Timer;
 import javax.swing.border.EmptyBorder;
 
 import sdams.exception.DataAccessException;
+import sdams.repository.UserRepository;
 import sdams.service.AuditLog;
 import sdams.service.ManagerService;
 import sdams.service.UserView;
+import sdams.util.Session;
 
 /**
  * The login screen for every role.
@@ -252,6 +254,13 @@ public class LoginFrame extends JFrame {
         }
 
         failedAttempts = 0;
+        try {
+            // the Student, Attendance and other modules read the logged-in user from Session
+            Session.setCurrentUser(new UserRepository().findByEmail(email).orElse(null));
+        } catch (DataAccessException ex) {
+            showError("Cannot read the user file: " + ex.getMessage());
+            return;
+        }
         AuditLog.record(user.name, "LOGIN", user.roleLabel());
         JFrame window = RoleWindows.create(user.role, user.name);
         if (window == null) {
@@ -293,6 +302,7 @@ public class LoginFrame extends JFrame {
     // ------------------------------------------------------------ static helpers
     /** Closes a role window and shows the login screen again. */
     public static void logout(JFrame frame) {
+        Session.clear();
         frame.dispose();
         new LoginFrame().setVisible(true);
     }

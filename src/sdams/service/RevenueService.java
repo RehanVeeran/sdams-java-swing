@@ -26,7 +26,10 @@ import sdams.util.FileTable;
  *   payments.txt : first column = payment id; a column with BOOKING, AMOUNT, DATE, STATUS in its name
  *   bookings.txt : first column = booking id; a column with STUDENT and one with CLASS in its name
  *   classes.txt  : first column = class id; a column with NAME (or TITLE) and one with DISCIPLINE (or TYPE)
- *   students.txt : first column = student id; a column with NAME
+ *   students.txt : first column = student id; a column with NAME (optional)
+ *   users.txt    : student names (ID|NAME|...), used when students.txt is missing
+ * classes.txt from the Instructor module has no NAME column, so the class is shown as
+ * "Discipline (date start)".
  * If a file has no header line, the default positions are 1, 2, 3, 4 as listed above.
  */
 public class RevenueService {
@@ -35,6 +38,7 @@ public class RevenueService {
     public static final Path BOOKINGS = Paths.get("data", "bookings.txt");
     public static final Path CLASSES = Paths.get("data", "classes.txt");
     public static final Path STUDENTS = Paths.get("data", "students.txt");
+    public static final Path USERS = Paths.get("data", "users.txt");
 
     /** One counted payment, already joined with the student and class. */
     public static class Line {
@@ -61,6 +65,11 @@ public class RevenueService {
         requireFile(PAYMENTS);
 
         Map<String, String> studentNames = new HashMap<>();
+        if (Files.exists(USERS)) {
+            for (String[] r : FileTable.read(USERS)) {
+                studentNames.put(col(r, 0), col(r, 1));
+            }
+        }
         if (Files.exists(STUDENTS)) {
             FileTable.Table t = FileTable.readTable(STUDENTS);
             int name = FileTable.column(t.header, 1, "NAME");
@@ -71,10 +80,21 @@ public class RevenueService {
         Map<String, String[]> classes = new HashMap<>();
         if (Files.exists(CLASSES)) {
             FileTable.Table t = FileTable.readTable(CLASSES);
-            int name = FileTable.column(t.header, 1, "NAME", "TITLE");
+            int name = FileTable.column(t.header, -1, "NAME", "TITLE");
             int discipline = FileTable.column(t.header, 2, "DISCIPLINE", "TYPE", "CATEGORY", "SPORT");
+            int date = FileTable.column(t.header, -1, "DATE");
+            int start = FileTable.column(t.header, -1, "START");
             for (String[] r : t.rows) {
-                classes.put(col(r, 0), new String[] {col(r, name), col(r, discipline)});
+                String label;
+                if (name >= 0) {
+                    label = col(r, name);
+                } else if (date >= 0) {
+                    label = col(r, discipline) + " (" + col(r, date)
+                            + (start >= 0 ? " " + col(r, start) : "") + ")";
+                } else {
+                    label = col(r, discipline);
+                }
+                classes.put(col(r, 0), new String[] {label, col(r, discipline)});
             }
         }
         Map<String, String[]> bookings = new HashMap<>();
