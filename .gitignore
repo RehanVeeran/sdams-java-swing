@@ -16,3 +16,6 @@ nbproject/private/
 # OS files
 .DS_Store
 Thumbs.db
+# Runtime files written by the app
+data/audit_log.txt
+data/manager_settings.txt

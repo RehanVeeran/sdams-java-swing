@@ -1,0 +1,11 @@
+id|name|category|quantity|minimumStock|location|status
+EQ001|Punching bag|Training|10|4|Hall A|ACTIVE
+EQ002|Boxing gloves|Protective|3|6|Store Room|ACTIVE
+EQ003|Training mats|Floor|9|5|Hall B|ACTIVE
+EQ004|Kick shields|Training|12|6|Dojo A|ACTIVE
+EQ005|Judo gi (spare)|Uniform|4|8|Store Room|ACTIVE
+EQ006|Head guards|Protective|14|10|Ring 1|ACTIVE
+EQ007|Focus mitts|Training|8|8|Ring 2|ACTIVE
+EQ008|Skipping ropes|Conditioning|25|10|Cage Hall|ACTIVE
+EQ009|Old speed bag|Training|1|0|Store Room|INACTIVE
+EQ010|First aid kit|Safety|2|3|Reception|ACTIVE
