@@ -2,3 +2,7 @@ id|title|description|location|priority|status|reportedBy|reportedDate|remarks
 FP001|Broken mat|Torn mat in Hall A|Hall A|HIGH|OPEN|INS001|2026-11-28|
 FP002|Leaking tap|Tap leaks in changing room|Changing Room|MEDIUM|IN_PROGRESS|INS002|2026-11-29|Plumber booked
 FP003|Faded floor markings|Lines need repainting|Hall B|LOW|OPEN|INS001|2026-11-30|
+FP004|Loose ring rope|Top rope on Ring 1 is slack|Ring 1|CRITICAL|OPEN|INS004|2026-12-02|
+FP005|Aircon not cooling|Cage Hall too hot in evening classes|Cage Hall|HIGH|IN_PROGRESS|INS005|2026-12-03|Technician on 10 Dec
+FP006|Mirror cracked|Corner mirror in Dojo A|Dojo A|MEDIUM|RESOLVED|INS003|2026-11-15|Replaced
+FP007|Light flickering|Ceiling light above Ring 2|Ring 2|LOW|OPEN|INS006|2026-12-05|

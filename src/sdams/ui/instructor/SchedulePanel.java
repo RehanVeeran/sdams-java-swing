@@ -159,13 +159,16 @@ public class SchedulePanel extends JPanel {
 		}
 
 		String id = model.getValueAt(row, 0).toString();
-		if (Theme.confirm(this, "Cancel Class " + id + "?")) {
+		if (Theme.confirm(this, "Cancel Class " + id + "?\nStudents who booked it will have their booking cancelled and payment refunded.")) {
 			try {
 				ClassSession c = repo.findById(id).get();
 				c.setStatus("CANCELLED");
 				repo.update(c);
+				// tell the Student module: cancel the bookings and refund the payments
+				int cancelled = new sdams.ui.student.BookingService().cancelAllForClass(id);
 				refresh();
-				Theme.info(this, "Class " + id + " has been cancelled.");
+				Theme.info(this, "Class " + id + " has been cancelled."
+						+ (cancelled > 0 ? " " + cancelled + " booking(s) cancelled and refunded." : ""));
 			} catch (DataAccessException e) {
 				Theme.error(this, e.getMessage());
 			}

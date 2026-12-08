@@ -39,7 +39,14 @@ public class AvailableClassesPanel extends SearchableTablePanel {
     private void book() {
         String classId = selectedId("class");
         if (classId == null) return;
-        JTextField dateField = new JTextField(LocalDate.now().plusDays(1).toString(), 10);
+        LocalDate classDate = null;
+        try {
+            classDate = service.findClass(classId).map(ClassInfo::getDate).orElse(null);
+        } catch (DataAccessException ex) {
+            // fall back to tomorrow
+        }
+        JTextField dateField = new JTextField(
+                (classDate != null ? classDate : LocalDate.now().plusDays(1)).toString(), 10);
         int ok = JOptionPane.showConfirmDialog(this,
                 new Object[]{"Class date for " + classId + " (yyyy-mm-dd):", dateField},
                 "Choose date", JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);

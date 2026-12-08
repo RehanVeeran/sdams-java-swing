@@ -32,8 +32,10 @@ public class BookingService {
 
     // ---------- queries ----------
 
+    /** Classes a student can still book: not cancelled and, for a dated session, not started yet. */
     public List<ClassInfo> availableClasses() throws DataAccessException {
-        return classes.search(c -> !c.isCancelled());
+        return classes.search(c -> !c.isCancelled()
+                && (c.getDate() == null || isUpcoming(c.getDate(), c.getStartTime())));
     }
 
     public Optional<ClassInfo> findClass(String classId) throws DataAccessException {
@@ -111,6 +113,8 @@ public class BookingService {
             throws BookingException, DataAccessException {
         if (target.isCancelled())
             throw new BookingException("This class has been cancelled.");
+        if (target.getDate() != null && !target.getDate().equals(date))
+            throw new BookingException("This class runs only on " + target.getDate() + ".");
         if (!isUpcoming(date, target.getStartTime()))
             throw new BookingException("Choose an upcoming date (the class must not have started)."
                     + (target.getStartTime() == null ? " Without a stored start time, book from tomorrow." : ""));
@@ -155,6 +159,27 @@ public class BookingService {
                 date, Booking.CONFIRMED);
         bookings.add(b);
         return b;
+    }
+
+    /**
+     * Used when an Instructor cancels a class: every active booking of that class is cancelled
+     * and its paid payment becomes REFUNDED. Returns how many bookings were cancelled.
+     */
+    public int cancelAllForClass(String classId) throws DataAccessException {
+        int count = 0;
+        for (Booking b : bookings.findAll()) {
+            if (!b.getClassId().equals(classId) || !b.isActive()) continue;
+            for (Payment p : payments.findByBooking(b.getId())) {
+                if (Payment.PAID.equals(p.getStatus())) {
+                    p.setStatus(Payment.REFUNDED);
+                    payments.update(p);
+                }
+            }
+            b.setStatus(Booking.CANCELLED);
+            bookings.update(b);
+            count++;
+        }
+        return count;
     }
 
     /** Cancel only before the class starts. A paid booking's payment becomes REFUNDED. */
