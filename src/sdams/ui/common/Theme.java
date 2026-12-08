@@ -99,6 +99,13 @@ public final class Theme {
     public static final Font SMALL     = new Font(FAMILY, Font.PLAIN, 12);
     public static final Font BIG       = new Font(FAMILY, Font.BOLD, 24);
 
+    // Other names for the same fonts (used by the Administrator module)
+    public static final Font FONT_TITLE   = TITLE;
+    public static final Font FONT_HEADING = HEADING;
+    public static final Font FONT_BODY    = BODY;
+    public static final Font FONT_BOLD    = BODY_BOLD;
+    public static final Font FONT_CAPTION = SMALL;
+
     // ------------------------------------------------------------ Spacing
     public static final int GAP = 10;
     public static final int PAGE_PAD = 20;
@@ -150,6 +157,14 @@ public final class Theme {
         panel.setBorder(null);
     }
 
+    /** A plain panel as a white box with a thin border and inner padding (or use the Card class). */
+    public static void card(JPanel panel) {
+        panel.setBackground(SURFACE);
+        panel.setOpaque(true);
+        panel.setBorder(new CompoundBorder(new LineBorder(BORDER, 1, true),
+                new EmptyBorder(14, 14, 14, 14)));
+    }
+
     /** Make a panel transparent so it shows the page colour (toolbars, button rows). */
     public static void transparent(JComponent c) {
         c.setOpaque(false);
@@ -195,6 +210,11 @@ public final class Theme {
         field.setCaretColor(ACCENT);
         field.setBorder(new CompoundBorder(new LineBorder(BORDER, 1, true),
                 new EmptyBorder(7, 11, 7, 11)));
+    }
+
+    /** Same as combo(box), so field(...) can be used for every input. */
+    public static void field(JComboBox<?> box) {
+        combo(box);
     }
 
     public static void combo(JComboBox<?> box) {

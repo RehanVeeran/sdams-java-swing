@@ -68,7 +68,7 @@ public class PaymentRecordService {
                     studentId,
                     studentNames.getOrDefault(studentId, "(unknown)"),
                     classId,
-                    cls == null ? "(unknown class)" : classes.get(cls, "NAME"),
+                    cls == null ? "(unknown class)" : className(classes, cls),
                     cls == null ? "-" : classes.get(cls, "DISCIPLINE"),
                     parseAmount(payments.get(p, "AMOUNT")),
                     payments.get(p, "STATUS").toUpperCase()));
@@ -76,6 +76,24 @@ public class PaymentRecordService {
         records.sort(Comparator.comparing(PaymentRecord::getDate,
                 Comparator.nullsLast(Comparator.reverseOrder())));
         return records;
+    }
+
+    /**
+     * The class name. classes.txt from the Instructor module has no NAME column,
+     * so the class is shown as "Discipline (date start)", like the rest of SDAMS.
+     */
+    private static String className(DataTable classes, String[] cls) {
+        String name = classes.get(cls, "NAME");
+        if (!name.isEmpty()) {
+            return name;
+        }
+        String date = classes.get(cls, "DATE");
+        String start = classes.get(cls, "START");
+        String label = classes.get(cls, "DISCIPLINE");
+        if (!date.isEmpty()) {
+            label += " (" + date + (start.isEmpty() ? "" : " " + start) + ")";
+        }
+        return label;
     }
 
     /**

@@ -138,8 +138,8 @@ public class PaymentRecordsPanel extends JPanel {
 
     private void applyTheme() {
         Theme.page(this);
-        Theme.title(titleLabel);
-        Theme.muted(subtitleLabel);
+        titleLabel.setVisible(false);   // the window already shows the page title
+        Theme.subtitle(subtitleLabel);
         Theme.label(searchLabel);
         Theme.label(disciplineLabel);
         Theme.label(statusLabel);
